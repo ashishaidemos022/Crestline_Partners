@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>MyPolicy | Crestline Insurance</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./mypolicy.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./index.html" aria-label="Crestline Insurance home">
+          <svg
+            class="brand-logo"
+            viewBox="0 0 720 180"
+            role="img"
+            aria-label="Crestline Insurance"
+          >
+            <g transform="translate(10 8)">
+              <path
+                d="M108 46C132 28 152 19 167 18C183 18 203 28 227 48"
+                fill="none"
+                stroke="#C56B45"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M134 72L178 36L218 64L257 48L297 72"
+                fill="none"
+                stroke="#17403B"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M124 83C168 82 218 78 274 82C309 84 336 86 355 88"
+                fill="none"
+                stroke="#17403B"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M150 103H224"
+                stroke="#C56B45"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <text
+                x="170"
+                y="145"
+                text-anchor="middle"
+                fill="#17403B"
+                font-family="Iowan Old Style, Palatino Linotype, Book Antiqua, serif"
+                font-size="44"
+                letter-spacing="8"
+              >
+                CRESTLINE
+              </text>
+              <text
+                x="171"
+                y="168"
+                text-anchor="middle"
+                fill="#B65433"
+                font-family="Avenir Next, Segoe UI, Helvetica Neue, sans-serif"
+                font-size="13"
+                letter-spacing="6"
+              >
+                INSURANCE
+              </text>
+            </g>
+          </svg>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./index.html#personal">Personal</a>
+          <a href="./index.html#commercial">Commercial</a>
+          <a href="./index.html#coverage">Coverage Map</a>
+          <a href="./index.html#contact">Talk to Us</a>
+          <a href="./mypolicy.html" aria-current="page">MyPolicy</a>
+        </nav>
+      </header>
+
+      <main class="mp-main">
+        <section class="mp-card" data-view="login">
+          <p class="mp-eyebrow">MyPolicy</p>
+          <h1>Sign in to your policies</h1>
+          <form id="mp-login" class="contact-form" autocomplete="on">
+            <label>Username <input name="username" autocomplete="username" required /></label>
+            <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+            <button class="button button-primary" type="submit">Sign in</button>
+          </form>
+          <p class="mp-msg" role="alert"></p>
+          <p class="mp-links"><a href="#" data-go="recover">Forgot login information?</a></p>
+        </section>
+
+        <section class="mp-card" data-view="recover" hidden>
+          <p class="mp-eyebrow">Recover your MyPolicy account</p>
+          <h1>Let's confirm it's you</h1>
+          <p class="mp-help">Enter the email or mobile number on your policy and your date of birth. If they match our records, we'll email a 6-digit code to the address on file.</p>
+          <form id="mp-recover" class="contact-form">
+            <label>Email or mobile number on file <input name="contact" autocomplete="email" required /></label>
+            <label>Date of birth <input name="dob" type="date" required /></label>
+            <button class="button button-primary" type="submit">Send code</button>
+          </form>
+          <p class="mp-msg" role="alert"></p>
+          <p class="mp-links"><a href="#" data-go="login">Back to sign in</a></p>
+          <p class="mp-help">No access to that email? Call us and choose the MyPolicy option: we'll text a code to the phone on file, then email you a reset link. We never set or read a password over the phone.</p>
+        </section>
+
+        <section class="mp-card" data-view="code" hidden>
+          <p class="mp-eyebrow">Check your email</p>
+          <h1>Enter your code</h1>
+          <p class="mp-help" id="mp-code-note"></p>
+          <form id="mp-code" class="contact-form">
+            <label>6-digit code <input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required /></label>
+            <button class="button button-primary" type="submit">Verify</button>
+          </form>
+          <p class="mp-msg" role="alert"></p>
+          <p class="mp-links"><a href="#" data-go="recover">Start over</a></p>
+        </section>
+
+        <section class="mp-card" data-view="reset" hidden>
+          <p class="mp-eyebrow">Set a new password</p>
+          <h1>Choose a new password</h1>
+          <p class="mp-help" id="mp-reset-user"></p>
+          <p class="mp-help">Use at least 15 characters. A short phrase of several words works well. Avoid anything you use elsewhere; we check new passwords against known data breaches.</p>
+          <form id="mp-reset" class="contact-form">
+            <label>New password <input name="password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /></label>
+            <label>Confirm new password <input name="confirm" type="password" autocomplete="new-password" minlength="15" maxlength="128" required /></label>
+            <button class="button button-primary" type="submit">Set password</button>
+          </form>
+          <p class="mp-msg" role="alert"></p>
+        </section>
+
+        <section class="mp-card" data-view="done" hidden>
+          <p class="mp-eyebrow">All set</p>
+          <h1>Your password was changed</h1>
+          <p class="mp-help">We've ended any other signed-in sessions and emailed a confirmation to the address on file. Sign in with your new password.</p>
+          <p class="mp-links"><a class="button button-primary" href="#" data-go="login">Sign in</a></p>
+        </section>
+
+        <section class="mp-dashboard" data-view="dashboard" hidden>
+          <div class="mp-dash-head">
+            <div>
+              <p class="mp-eyebrow">MyPolicy</p>
+              <h1 id="mp-hello">Welcome back</h1>
+            </div>
+            <button class="button button-secondary" id="mp-logout" type="button">Sign out</button>
+          </div>
+          <div class="mp-grid">
+            <article class="mp-card"><h2>Policies</h2><div id="mp-policies"></div></article>
+            <article class="mp-card"><h2>Billing</h2><div id="mp-billing"></div></article>
+            <article class="mp-card mp-wide"><h2>Claims</h2><div id="mp-claims"></div></article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Crestline Insurance</p>
+        <p>Fictional regional Property &amp; Casualty carrier</p>
+      </footer>
+    </div>
+
+    <!-- Start of Talkdesk Code -->
+    <script>
+      var webchat;
+      (function(window, document, node, props, configs) {
+        if (window.TalkdeskChatSDK) {
+          console.error("TalkdeskChatSDK already included");
+          return;
+        }
+        var divContainer = document.createElement("div");
+        divContainer.id = node;
+        document.body.appendChild(divContainer);
+        var src = "https://talkdeskchatsdk.talkdeskapp.com/v2/talkdeskchatsdk.js";
+        var script = document.createElement("script");
+        var firstScriptTag = document.getElementsByTagName("script")[0];
+        script.type = "text/javascript";
+        script.charset = "UTF-8";
+        script.id = "tdwebchatscript";
+        script.src = src;
+        script.async = true;
+        firstScriptTag.parentNode.insertBefore(script, firstScriptTag);
+        script.onload = function() {
+          webchat = TalkdeskChatSDK(node, props);
+          webchat.init(configs);
+        };
+      })(
+        window,
+        document,
+        "tdWebchat",
+        {
+          touchpointId: "e4192d5f840843e3900b9644893699d1",
+          accountId: "",
+          region: "td-us-1",
+        },
+        {
+          enableValidation: false,
+          enableEmoji: true,
+          enableUserInput: true,
+          enableAttachments: true,
+        }
+      );
+    </script>
+    <!-- End of Talkdesk Code -->
+    <script src="./mypolicy.js"></script>
+  </body>
+</html>

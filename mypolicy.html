@@ -186,6 +186,14 @@
         script.onload = function() {
           webchat = TalkdeskChatSDK(node, props);
           webchat.init(configs);
+          // Send custom data to Talkdesk (setContextParam takes one object). mypolicy.js supplies the values:
+          // chat_ticket (single-use, signed-in only) and session_state ("signed_in" | "anonymous").
+          webchat.onConversationStart = function() {
+            if (window.mpChatStarted) window.mpChatStarted();
+          };
+          webchat.onOpenWebchat = function() {
+            if (window.mpChatOpened) window.mpChatOpened();
+          };
         };
       })(
         window,

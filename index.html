@@ -434,6 +434,16 @@
         script.onload = function() {
           webchat = TalkdeskChatSDK(node, props);
           webchat.init(configs);
+          // Send custom data to Talkdesk (setContextParam takes one object). The public site is never signed in.
+          function setContext() {
+            webchat.setContextParam({ chat_ticket: "", session_state: "anonymous" });
+          }
+          webchat.onConversationStart = function() {
+            setContext();
+          };
+          webchat.onOpenWebchat = function() {
+            setContext();
+          };
         };
       })(
         window,

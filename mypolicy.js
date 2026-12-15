@@ -106,17 +106,26 @@ async function loadDashboard() {
 
 // Digital Lab 1 · Chat: a signed-in visitor's chat carries a single-use ticket (valid 5 minutes) that the Studio flow
 // redeems with the MyPolicy API for the verified context. The session token itself never goes to Talkdesk.
-// Refreshed every 4 minutes while signed in; cleared on sign-out (the chat is then treated as anonymous).
+// session_state is only a label for the agent: the flow trusts the ticket, never this flag.
+// A ticket is minted at sign-in, refreshed every 4 minutes and again whenever the chat opens; cleared on sign-out.
 let chatTimer;
+let chatTicketValue = "";
+function sendChatContext() {
+  if (!window.webchat?.setContextParam) return;
+  window.webchat.setContextParam({ chat_ticket: chatTicketValue, session_state: chatTicketValue ? "signed_in" : "anonymous" });
+}
 async function chatTicket() {
   clearTimeout(chatTimer);
   const token = sessionStorage.getItem("mp_token");
   const r = token ? await api("chat-ticket", {}, token) : {};
-  const ticket = r.status === "ok" ? r.ticket : "";
-  const set = () => (window.webchat?.setContextParam ? (window.webchat.setContextParam("chat_ticket", ticket), true) : false);
-  if (!set()) { let n = 0; const t = setInterval(() => { if (set() || ++n > 60) clearInterval(t); }, 250); }
-  if (ticket) chatTimer = setTimeout(chatTicket, 4 * 60 * 1000);
+  chatTicketValue = r.status === "ok" ? r.ticket : "";
+  sendChatContext();
+  if (chatTicketValue) chatTimer = setTimeout(chatTicket, 4 * 60 * 1000);
 }
+// Called by the Talkdesk snippet in mypolicy.html.
+window.mpChatOpened = () => chatTicket();          // fresh ticket each time the widget opens
+window.mpChatStarted = () => sendChatContext();    // conversation start: send what we have now
+
 
 // A reset link from the phone flow lands here as mypolicy.html#reset=<token>. Strip it from the address bar at once.
 const hash = new URLSearchParams(location.hash.slice(1));

@@ -81,6 +81,7 @@ $("#mp-reset").addEventListener("submit", async (e) => {
 $("#mp-logout").addEventListener("click", async () => {
   await api("logout", {}, sessionStorage.getItem("mp_token"));
   sessionStorage.removeItem("mp_token");
+  chatTicket();
   show("login");
 });
 
@@ -100,6 +101,21 @@ async function loadDashboard() {
     <li><strong>${esc(c.claim_number)}</strong><span>${esc(c.loss_type)} · loss ${date(c.loss_date)}</span>
     <span class="mp-pill">${esc(c.status)}</span></li>`).join("")}</ul>` : "<p>No claims.</p>";
   show("dashboard");
+  chatTicket();
+}
+
+// Digital Lab 1 · Chat: a signed-in visitor's chat carries a single-use ticket (valid 5 minutes) that the Studio flow
+// redeems with the MyPolicy API for the verified context. The session token itself never goes to Talkdesk.
+// Refreshed every 4 minutes while signed in; cleared on sign-out (the chat is then treated as anonymous).
+let chatTimer;
+async function chatTicket() {
+  clearTimeout(chatTimer);
+  const token = sessionStorage.getItem("mp_token");
+  const r = token ? await api("chat-ticket", {}, token) : {};
+  const ticket = r.status === "ok" ? r.ticket : "";
+  const set = () => (window.webchat?.setContextParam ? (window.webchat.setContextParam("chat_ticket", ticket), true) : false);
+  if (!set()) { let n = 0; const t = setInterval(() => { if (set() || ++n > 60) clearInterval(t); }, 250); }
+  if (ticket) chatTimer = setTimeout(chatTicket, 4 * 60 * 1000);
 }
 
 // A reset link from the phone flow lands here as mypolicy.html#reset=<token>. Strip it from the address bar at once.

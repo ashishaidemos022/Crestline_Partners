@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Crestline Agent Console</title>
+  <link rel="stylesheet" href="./agent.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="mark" aria-label="Crestline Insurance"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 8v8c0 7 5 11.5 12 13 7-1.5 12-6 12-13V8z" fill="#b65433"/><path d="M8 19l5-6 3 4 3-3 5 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Crestline</span></div>
+    <div class="bar-title">
+      <span class="eyebrow">Agent console</span>
+      <span id="callLine" class="call-line">Waiting for a call…</span>
+    </div>
+    <button id="refresh" class="icon-btn" type="button" title="Refresh" aria-label="Refresh">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <main id="app" aria-live="polite">
+    <section class="empty" id="empty">
+      <div class="empty-mark" aria-hidden="true"></div>
+      <h1>No call details yet</h1>
+      <p id="emptyText">When a Crestline call reaches you, what the caller told the IVR appears here.</p>
+    </section>
+  </main>
+
+  <template id="tpl">
+    <section class="hero card">
+      <div class="who">
+        <div class="avatar" data-f="initials"></div>
+        <div>
+          <h1 data-f="name"></h1>
+          <div class="sub" data-f="sub"></div>
+        </div>
+      </div>
+      <div class="badges" data-f="badges"></div>
+    </section>
+
+    <section class="card verify" data-f="verifyCard" hidden>
+      <h2>Verify the caller</h2>
+      <p data-f="verifyText"></p>
+      <div class="row" data-f="verifyStart">
+        <button class="btn primary" data-a="verify-start" type="button">Email a code to the address on file</button>
+      </div>
+      <form class="row" data-f="verifyForm" hidden>
+        <input data-f="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code" aria-label="Code the caller reads back">
+        <button class="btn primary" type="submit">Check code</button>
+      </form>
+      <p class="hint" data-f="verifyMsg"></p>
+    </section>
+
+    <div class="grid">
+      <section class="card why">
+        <h2>Why they called</h2>
+        <div data-f="why"></div>
+      </section>
+
+      <section class="card" data-f="actionsCard" hidden>
+        <h2>Send to the customer</h2>
+        <p class="hint">Goes only to the email on file: <b data-f="emailOnFile"></b></p>
+        <div class="actions">
+          <button class="btn" data-a="pay_link" type="button"><span class="ico">$</span>Payment link</button>
+          <button class="btn" data-a="mypolicy_link" type="button"><span class="ico">↗</span>MyPolicy sign-in</button>
+          <button class="btn" data-a="id_card_email" type="button"><span class="ico">▤</span>Auto ID cards</button>
+        </div>
+        <p class="hint" data-f="actionMsg"></p>
+      </section>
+
+      <section class="card" data-f="billingCard" hidden>
+        <h2>Billing</h2>
+        <div data-f="billing"></div>
+      </section>
+
+      <section class="card" data-f="claimsCard" hidden>
+        <h2>Claims <span class="count" data-f="claimCount"></span></h2>
+        <div data-f="claims"></div>
+      </section>
+
+      <section class="card" data-f="policiesCard" hidden>
+        <h2>Policies <span class="count" data-f="policyCount"></span></h2>
+        <div data-f="policies"></div>
+      </section>
+
+
+      <section class="card notes">
+        <h2>Notes &amp; activity</h2>
+        <form class="note-form" data-f="noteForm">
+          <textarea data-f="note" rows="2" maxlength="1000" placeholder="Add a note for this call…" aria-label="Note"></textarea>
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+        <ol class="timeline" data-f="events"></ol>
+      </section>
+    </div>
+  </template>
+
+  <script src="./agent.js"></script>
+</body>
+</html>

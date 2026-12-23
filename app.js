@@ -60,8 +60,8 @@
   const CH = { all: "All", app: "App", text: "Texts", phone: "Calls", chat: "Chat", booking: "Bookings" };
   function renderActivity() {
     const list = (S.events ?? []).filter((e) => S.filter === "all" || e.channel === S.filter);
-    view.innerHTML = `<div class="top"><h1>Activity</h1></div><div class="pad"><div class="filters" role="group" aria-label="Show">${Object.entries(CH).map(([k, v]) => `<button class="chip" data-act="filter" data-k="${k}" aria-pressed="${S.filter === k}">${v}</button>`).join("")}</div>
-      ${!S.events ? '<div class="skel"></div><div class="skel"></div>' : list.length ? `<ul class="tl">${list.map((e) => line(e, true)).join("")}</ul>` : '<p class="empty">Nothing here yet.</p>'}</div>`;
+    view.innerHTML = `<div class="top"><h1 style="flex:1">Activity</h1><button class="link" data-act="fresh">Start fresh</button></div><div class="pad"><div class="filters" role="group" aria-label="Show">${Object.entries(CH).map(([k, v]) => `<button class="chip" data-act="filter" data-k="${k}" aria-pressed="${S.filter === k}">${v}</button>`).join("")}</div>
+      ${!S.events ? '<div class="skel"></div><div class="skel"></div>' : list.length ? `<ul class="tl">${list.map((e) => line(e, true)).join("")}</ul>` : '<p class="empty">Nothing here yet. New texts, calls, chats and bookings will show up here.</p>'}</div>`;
   }
   const STEPS = ["Filed", "In touch", "Booked", "Reminder", "Inspected"];
   function renderClaim() {
@@ -75,7 +75,7 @@
       ${v.active ? '<button class="btn line" data-act="follow" data-on="0">Stop texts and calls</button>' : v.can_follow ? '<button class="btn soft" data-act="follow" data-on="1">Text and call me to book</button>' : ""}
       <button class="btn line" data-act="chat">${ic("chat")}Chat about this claim</button>
       <div class="sec"><h2>Details</h2></div><section class="card"><dl class="sum"><div><dt>Date of loss</dt><dd>${day(c.loss_date)}</dd></div>${c.location ? `<div><dt>Where</dt><dd>${esc(c.location)}</dd></div>` : ""}<div><dt>Policy</dt><dd>${esc(c.policy_number)}</dd></div>${c.adjuster ? `<div><dt>Adjuster</dt><dd>${esc(c.adjuster)}</dd></div>` : ""}<div><dt>What happened</dt><dd>${esc(c.description)}</dd></div></dl></section>
-      ${v.voyager ? `<details class="behind"${open ? " open" : ""}><summary>Behind the scenes: Talkdesk Voyager</summary><p>Filing the claim started this journey. These are its real steps. Status: ${esc(v.voyager.status.toLowerCase())}.</p><ol>${v.voyager.steps.map((s) => `<li>${esc(s.label)}<span>${esc((s.outcome ?? s.status).replace(/^custom_.*/, "matched"))}</span><span>${new Date(s.at).toLocaleTimeString("en-US")}</span>${s.error ? `<em>${esc(s.error)}</em>` : ""}</li>`).join("")}</ol></details>` : ""}</div>`;
+      ${v.voyager ? `<details class="behind"${open ? " open" : ""}><summary>Behind the scenes: Talkdesk Voyager</summary><p>Filing the claim started this journey. These are its real steps. Status: ${esc(v.voyager.status.toLowerCase())}.</p><ol>${v.voyager.steps.map((s) => `<li>${esc(s.label)}<span>${esc((s.outcome ?? s.status).replace(/^custom_.*/, "matched"))}</span><span>${new Date(s.at).toLocaleTimeString("en-US")}</span>${s.error ? `<em>${esc(s.error)}</em>` : ""}</li>`).join("")}</ol></details>` : ""}${c.can_delete ? '<button class="btn danger" data-act="ask-delete">Delete this claim</button>' : ""}</div>`;
     view.scrollTop = y;
   }
   function renderTabs() {
@@ -172,6 +172,29 @@
     } catch (e) { btn.disabled = false; btn.textContent = "File my claim"; err(e.message); }
   }
 
+  // demo clean-up
+  const mineToDelete = () => (S.home?.claims ?? []).filter((c) => c.can_delete);
+  function askDelete() {
+    const v = S.claim, extra = [v.appointment ? "cancels its inspection" : "", v.active ? "stops the texts and calls" : ""].filter(Boolean).join(" and ");
+    frame({ title: "Delete this claim?", text: `${v.claim.number} and its history will be gone for good.${extra ? ` This also ${extra}.` : ""}`, body: "", foot: '<button class="btn danger solid" data-act="delete">Delete claim</button><button class="btn line" data-act="sheet-close">Keep it</button>' });
+  }
+  async function deleteOne(b) {
+    const n = S.claim.claim.number; b.disabled = true; b.textContent = "Deleting…"; stopPoll();
+    try { await api("POST", "delete", { n }); S.home = null; S.events = null; closeSheet(); go("claims"); banner("check", "Claim deleted", n); }
+    catch (e) { b.disabled = false; b.textContent = "Delete claim"; err(e.message); openN = n; schedule(); }
+  }
+  async function askFresh() {
+    try { S.home = await api("GET", "home"); } catch (e) { return banner("other", e.message); }
+    const list = mineToDelete(), n = list.length;
+    frame({ title: "Start fresh?", text: "Your activity list and claim timelines start again from now.", body: n ? `<p>You can also delete ${n === 1 ? "the claim" : `the ${n} claims`} you filed in the app, with any inspections booked for ${n === 1 ? "it" : "them"}:</p><section class="card"><dl class="sum">${list.map((c) => `<div><dt>${esc(c.number)}</dt><dd>${esc(lossName(c.loss_type))}, ${esc(c.vehicle || "your home")}</dd></div>`).join("")}</dl></section>` : "",
+      foot: `${n ? `<button class="btn danger solid" data-act="fresh-go" data-all="1">Clear activity and delete ${n === 1 ? "this claim" : `${n} claims`}</button>` : ""}<button class="btn ${n ? "line" : "main"}" data-act="fresh-go">Clear activity${n ? " only" : ""}</button>` });
+  }
+  async function freshGo(b) {
+    const all = b.dataset.all, was = b.textContent, buttons = [...sheet.querySelectorAll("footer button")]; buttons.forEach((x) => (x.disabled = true)); b.textContent = "Clearing…";
+    try { if (all) for (const c of mineToDelete()) await api("POST", "delete", { n: c.number }); await api("POST", "reset", {}); S.home = null; S.events = null; S.filter = "all"; closeSheet(); go("activity"); banner("check", "All fresh", all ? "Activity cleared and app claims deleted" : "Activity cleared"); }
+    catch (e) { S.home = await api("GET", "home").catch(() => S.home); buttons.forEach((x) => (x.disabled = false)); b.textContent = was; err(e.message); }
+  }
+
   // book an inspection
   async function bookStart(how) {
     const c = S.claim.claim, home = c.policy_type === "home"; S.book = { n: c.number, how: how ?? (home ? "home" : "video"), day: 0, slot: null, data: null };
@@ -233,6 +256,7 @@
     loss: (b) => { S.draft.loss_type = b.dataset.v; fileStep(); }, drive: (b) => { S.draft.drivable = b.dataset.v; fileStep(); }, hurt: (b) => { S.draft.injuries = b.dataset.v === "yes"; fileStep(); },
     area: (b) => { const a = S.draft.areas, v = b.dataset.v, i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); fileStep(); },
     book: () => bookStart(), how: (b) => { S.book.how = b.dataset.v; bookLoad(); }, day: (b) => { S.book.day = +b.dataset.v; S.book.slot = null; bookDraw(); }, slot: (b) => { S.book.slot = b.dataset.v; bookDraw(); }, hold: bookHold, confirm: bookConfirm,
+    "ask-delete": askDelete, delete: deleteOne, fresh: askFresh, "fresh-go": freshGo,
     follow: async (b) => { const n = openN; b.disabled = true; try { const v = await api("POST", "journey", { n, on: b.dataset.on === "1" }); if (openN === n) { S.claim = v; renderClaim(); schedule(); } banner(b.dataset.on === "1" ? "text" : "check", b.dataset.on === "1" ? "We're texting you now" : "Texts and calls are off"); } catch (e) { b.disabled = false; banner("other", e.message); } },
   };
   document.addEventListener("click", (e) => {

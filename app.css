@@ -62,6 +62,7 @@ small, .muted { color: var(--muted); font-size: 14px; }
 .btn.main:hover { background: var(--accent-deep); }
 .btn.soft { background: var(--pine-soft); color: var(--pine); }
 .btn.line { border: 1px solid rgba(27, 34, 48, 0.28); }
+.btn.danger { color: var(--red); margin-top: 18px; } .btn.danger.solid { background: var(--red); color: #fff; margin-top: 0; }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .btn + .btn { margin-top: 10px; }
 .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }

@@ -1,0 +1,3 @@
+{ "name": "Crestline Insurance", "short_name": "Crestline", "start_url": "./app.html", "scope": "./", "display": "standalone",
+  "background_color": "#f5efe6", "theme_color": "#17403b",
+  "icons": [{ "src": "./assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

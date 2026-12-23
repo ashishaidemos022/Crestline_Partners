@@ -144,6 +144,8 @@ fieldset { border: 0; padding: 0; margin: 20px 0 0; } legend { font-weight: 600;
 .chat-head { background: var(--pine); color: #fffaf5; padding: calc(16px + env(safe-area-inset-top)) 16px 14px; display: flex; gap: 12px; align-items: center; } .chat-head b, .chat-head small { display: block; } .chat-head small { color: #d5e2da; } .chat-head .round { background: rgba(255, 255, 255, 0.14); color: #fff; border: 0; }
 .chat-body { flex: 1; position: relative; overflow: hidden; } .chat-wait { text-align: center; padding: 60px 30px; color: var(--muted); }
 #tdWebchat, #tdWebchat > *, #tdWebchat [class*="webchat" i], #tdWebchat [class*="window" i], #tdWebchat [class*="wrapper" i], #tdWebchat [class*="-root" i], #tdWebchat [class*="widget" i] { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; min-width: 0 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
+/* the widget sets 100vh on phones, which would push its message box below our header */
+#chat-body #tdWebchat [id^="talkdesk-chat-widget"], #chat-body #tdWebchat [class*="talkdesk-chat-widget"], #chat-body #tdWebchat iframe { height: 100% !important; max-height: 100% !important; min-height: 0 !important; }
 #tdWebchat iframe { width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; }
 [class*="launcher" i], [data-td-launcher], #tdWebchat [class*="bubble" i] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

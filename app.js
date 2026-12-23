@@ -206,6 +206,7 @@
       const s = document.createElement("script"); s.id = "tdwebchatscript"; s.src = "https://talkdeskchatsdk.talkdeskapp.com/v2/talkdeskchatsdk.js"; s.onerror = no;
       s.onload = async () => { try { window.webchat = window.TalkdeskChatSDK("tdWebchat", { touchpointId: TOUCHPOINT, accountId: "", region: "td-us-1" });
         window.webchat.onConversationStart = () => { sendCtx(); api("POST", "touch", { n: chatN, event: "chat_started" }).catch(() => {}); }; window.webchat.onOpenWebchat = sendCtx;
+        window.webchat.onCloseWebchat = () => { if ($("#chat").classList.contains("open")) chatClose(); };
         await window.webchat.init({ enableValidation: false, enableEmoji: true, enableUserInput: true, enableAttachments: true }); ok(); } catch (e) { no(e); } };
       document.head.append(s); }));
   }
